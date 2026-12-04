@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:DesktopDevelopment.ViewModels"
+             xmlns:models="clr-namespace:Data.Models;assembly=Data"
+             x:Class="DesktopDevelopment.Views.AllCustomersView"
+             x:DataType="viewModels:AllCustomersViewModel">
+    
+    <Grid RowDefinitions="Auto, Auto, *" Padding="16" RowSpacing="10">
+        <HorizontalStackLayout Grid.Row="0" Spacing="10">
+            <Button Text="Refresh" Command="{Binding RefreshCommand}" />
+            <Button Text="Delete Selected" Command="{Binding DeleteCommand}" BackgroundColor="#B00020" TextColor="White" />
+        </HorizontalStackLayout>
+
+        <Grid Grid.Row="1" ColumnDefinitions="90, 110, 2*, 1.5*, 1.2*, 1.2*" Padding="8" BackgroundColor="#EAEAEA">
+            <Label Grid.Column="0" Text="Code" FontAttributes="Bold" />
+            <Label Grid.Column="1" Text="NIP" FontAttributes="Bold" />
+            <Label Grid.Column="2" Text="Title" FontAttributes="Bold" />
+            <Label Grid.Column="3" Text="Email" FontAttributes="Bold" />
+            <Label Grid.Column="4" Text="Status" FontAttributes="Bold" />
+            <Label Grid.Column="5" Text="Category" FontAttributes="Bold" />
+        </Grid>
+
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding Customers}"
+                        SelectionMode="Single"
+                        SelectedItem="{Binding SelectedCustomer}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Customer">
+                    <Grid ColumnDefinitions="90, 110, 2*, 1.5*, 1.2*, 1.2*" Padding="8">
+                        <Label Grid.Column="0" Text="{Binding Code}" />
+                        <Label Grid.Column="1" Text="{Binding Nip}" />
+                        <Label Grid.Column="2" Text="{Binding Title}" />
+                        <Label Grid.Column="3" Text="{Binding Email}" />
+                        <Label Grid.Column="4" Text="{Binding CustomerStatus.Title}" />
+                        <Label Grid.Column="5" Text="{Binding CustomerCategory.Title}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentView>

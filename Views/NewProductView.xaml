@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:DesktopDevelopment.ViewModels"
+             x:Class="DesktopDevelopment.Views.NewProductView"
+             x:DataType="viewModels:NewProductViewModel">
+    <ScrollView Padding="28">
+        <VerticalStackLayout Spacing="22" HorizontalOptions="Fill" MaximumWidthRequest="880">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Add New Product" FontSize="22" FontAttributes="Bold" TextColor="#0F172A" />
+                <Label Text="Fill in product specifications, pricing, and catalog classification." FontSize="13" TextColor="#64748B" />
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto" ColumnSpacing="24" RowSpacing="18">
+                <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="6">
+                    <Label Text="SKU (Article Code)" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding Sku}" Placeholder="e.g. GPU-RTX5060" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="6">
+                    <Label Text="Product Title" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding Title}" Placeholder="e.g. GeForce RTX 5060 8GB" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="6">
+                    <Label Text="Category" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Picker ItemsSource="{Binding Categories}"
+                            ItemDisplayBinding="{Binding Title}"
+                            SelectedItem="{Binding SelectedCategory}"
+                            BackgroundColor="#F8FAFC"
+                            TextColor="#0F172A"
+                            HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="6">
+                    <Label Text="Brand" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Picker ItemsSource="{Binding Brands}"
+                            ItemDisplayBinding="{Binding Title}"
+                            SelectedItem="{Binding SelectedBrand}"
+                            BackgroundColor="#F8FAFC"
+                            TextColor="#0F172A"
+                            HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="6">
+                    <Label Text="Base Price Per Unit (PLN)" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding BasePriceText}" Keyboard="Numeric" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="6">
+                    <Label Text="Profit Margin (%)" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding ProfitMarginText}" Keyboard="Numeric" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="3" Grid.Column="0" Spacing="6">
+                    <Label Text="Sales Tax Rate (%)" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding SalesTaxText}" Keyboard="Numeric" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="3" Grid.Column="1" Spacing="6">
+                    <Label Text="Purchase Tax Rate (%)" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding PurchaseTaxText}" Keyboard="Numeric" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Border BackgroundColor="#F8FAFC" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="16,12">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="16">
+                    <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                        <CheckBox IsChecked="{Binding IsInStock}" Color="#2563EB" VerticalOptions="Center" />
+                        <Label Text="Available in Stock immediately" TextColor="#0F172A" FontSize="14" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Button Grid.Column="1"
+                            Text="Save Product"
+                            Command="{Binding SaveCommand}"
+                            BackgroundColor="#2563EB"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="24,10" />
+                </Grid>
+            </Border>
+
+            <Label Text="{Binding StatusMessage}" TextColor="#16A34A" FontAttributes="Bold" FontSize="13" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>

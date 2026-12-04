@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewmodels="using:DesktopDevelopment.ViewModels"
+             xmlns:Converters="clr-namespace:DesktopDevelopment.Helpers.Converters"
+             x:Class="DesktopDevelopment.Views.MainWindow"
+             x:DataType="viewmodels:MainWindowViewModel"
+             BackgroundColor="#F1F5F9"
+             mc:Ignorable="d">
+
+    <Grid ColumnDefinitions="240, *">
+        <Grid Grid.Column="0" RowDefinitions="Auto, *" BackgroundColor="#0F172A" Padding="14,18">
+            <VerticalStackLayout Grid.Row="0" Spacing="2" Padding="8,0,8,20">
+                <Label Text="WAREHOUSE ERP"
+                       TextColor="#F8FAFC"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       CharacterSpacing="1" />
+                <Label Text="Inventory &amp; Sales"
+                       TextColor="#64748B"
+                       FontSize="12" />
+            </VerticalStackLayout>
+
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Spacing="18" BindableLayout.ItemsSource="{Binding CommandGroups}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:CommandGroup">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{Binding SectionTitle}"
+                                       TextColor="#64748B"
+                                       FontSize="11"
+                                       FontAttributes="Bold"
+                                       CharacterSpacing="1.2"
+                                       Padding="10,0,0,2" />
+
+                                <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding Items}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="viewmodels:CommandViewModel">
+                                            <Border BackgroundColor="#1E293B"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 8"
+                                                    Padding="12,10">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Command}" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="{Binding DisplayName}"
+                                                       TextColor="#E2E8F0"
+                                                       FontSize="14"
+                                                       VerticalOptions="Center" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+
+        <Grid Grid.Column="1" RowDefinitions="Auto, *" Padding="20,16" RowSpacing="16">
+            <Border Grid.Row="0"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="16,12">
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                    <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="#2563EB" VerticalOptions="Center" />
+                    <Label Text="{Binding SelectedWorkspace.DisplayName, TargetNullValue='Select a section'}"
+                           TextColor="#0F172A"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <Border Grid.Row="1"
+                    BackgroundColor="White"
+                    Stroke="#E2E8F0"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="4">
+                <ContentView Content="{Binding SelectedWorkspace, Converter={Converters:ViewModelToViewConverter}}" />
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,313 @@
+CREATE DATABASE WarehouseManagementDB;
+GO
+
+USE WarehouseManagementDB;
+GO
+
+-- 1. Countries
+CREATE TABLE Countries
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(128) NOT NULL,
+    Code NVARCHAR(8) NOT NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 2. Addresses
+CREATE TABLE Addresses
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Street NVARCHAR(128) NULL,
+    HouseNumber NVARCHAR(16) NULL,
+    FlatNumber NVARCHAR(16) NULL,
+    PostalCode NVARCHAR(32) NULL,
+    PostalCity NVARCHAR(128) NULL,
+    CountyOrRegion NVARCHAR(128) NULL,
+    CountryId INT FOREIGN KEY REFERENCES Countries(Id) NULL,
+    PhoneNumber NVARCHAR(16) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 3. CustomerStatuses
+CREATE TABLE CustomerStatuses
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(128) NOT NULL,
+    Description NVARCHAR(256) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 4. CustomerCategories
+CREATE TABLE CustomerCategories
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(128) NOT NULL,
+    DiscountPercent FLOAT NOT NULL DEFAULT 0,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 5. Customers
+CREATE TABLE Customers
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Code NVARCHAR(8) NULL,
+    NIP NVARCHAR(10) NULL,
+    Title NVARCHAR(128) NOT NULL,
+    Email NVARCHAR(128) NULL,
+    CustomerStatusId INT FOREIGN KEY REFERENCES CustomerStatuses(Id) NOT NULL,
+    CustomerCategoryId INT FOREIGN KEY REFERENCES CustomerCategories(Id) NOT NULL,
+    AddressId INT FOREIGN KEY REFERENCES Addresses(Id) NOT NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 6. PaymentMethods
+CREATE TABLE PaymentMethods
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(128) NOT NULL,
+    DaysToPay INT NOT NULL DEFAULT 0,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 7. Employees
+CREATE TABLE Employees
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    FirstName NVARCHAR(64) NOT NULL,
+    LastName NVARCHAR(64) NOT NULL,
+    Email NVARCHAR(128) NOT NULL,
+    PhoneNumber NVARCHAR(16) NULL,
+    Position NVARCHAR(64) NOT NULL,
+    AddressId INT FOREIGN KEY REFERENCES Addresses(Id) NOT NULL,
+    HireDate DATETIME NOT NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 8. Invoices
+CREATE TABLE Invoices
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerId INT FOREIGN KEY REFERENCES Customers(Id) NOT NULL,
+    EmployeeId INT FOREIGN KEY REFERENCES Employees(Id) NOT NULL,
+    Number NVARCHAR(16) NOT NULL,
+    DateOfIssue DATETIME NOT NULL,
+    PaymentDate DATETIME NOT NULL,
+    PaymentMethodId INT FOREIGN KEY REFERENCES PaymentMethods(Id) NOT NULL,
+    IsPaid BIT NOT NULL DEFAULT 0,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 9. ProductCategories
+CREATE TABLE ProductCategories
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(128) NOT NULL,
+    Description NVARCHAR(256) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 10. Brands
+CREATE TABLE Brands
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(128) NOT NULL,
+    CountryId INT FOREIGN KEY REFERENCES Countries(Id) NULL,
+    Website NVARCHAR(128) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 11. Products
+CREATE TABLE Products
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    SKU NVARCHAR(32) NOT NULL,
+    Title NVARCHAR(128) NOT NULL,
+    CategoryId INT FOREIGN KEY REFERENCES ProductCategories(Id) NOT NULL,
+    BrandId INT FOREIGN KEY REFERENCES Brands(Id) NOT NULL,
+    BasePricePerUnit DECIMAL(18, 2) NOT NULL,
+    SalesTaxRate FLOAT NOT NULL,
+    PurchaseTaxRate FLOAT NOT NULL,
+    ProfitMargin FLOAT NOT NULL,
+    IsInStock BIT NOT NULL DEFAULT 1,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 12. InvoiceItems (Many-to-Many #1: Invoices <-> Products)
+CREATE TABLE InvoiceItems
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    InvoiceId INT FOREIGN KEY REFERENCES Invoices(Id) NOT NULL,
+    ProductId INT FOREIGN KEY REFERENCES Products(Id) NOT NULL,
+    BasePricePerUnit DECIMAL(18, 2) NOT NULL,
+    TaxRate FLOAT NOT NULL,
+    Quantity FLOAT NOT NULL,
+    Discount FLOAT NOT NULL DEFAULT 0,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 13. Warehouses
+CREATE TABLE Warehouses
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(128) NOT NULL,
+    Code NVARCHAR(16) NOT NULL,
+    Capacity INT NOT NULL,
+    AddressId INT FOREIGN KEY REFERENCES Addresses(Id) NOT NULL,
+    ManagerId INT FOREIGN KEY REFERENCES Employees(Id) NOT NULL,
+    IsMainWarehouse BIT NOT NULL DEFAULT 0,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 14. WarehouseStocks (Many-to-Many #2: Warehouses <-> Products)
+CREATE TABLE WarehouseStocks
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    WarehouseId INT FOREIGN KEY REFERENCES Warehouses(Id) NOT NULL,
+    ProductId INT FOREIGN KEY REFERENCES Products(Id) NOT NULL,
+    Quantity INT NOT NULL,
+    MinStockLevel INT NOT NULL DEFAULT 5,
+    ShelfLocation NVARCHAR(32) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 15. Suppliers
+CREATE TABLE Suppliers
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(128) NOT NULL,
+    NIP NVARCHAR(10) NULL,
+    Email NVARCHAR(128) NULL,
+    PhoneNumber NVARCHAR(16) NULL,
+    AddressId INT FOREIGN KEY REFERENCES Addresses(Id) NOT NULL,
+    PaymentMethodId INT FOREIGN KEY REFERENCES PaymentMethods(Id) NOT NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+
+-- 16. ProductSuppliers (Many-to-Many #3: Products <-> Suppliers)
+CREATE TABLE ProductSuppliers
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    ProductId INT FOREIGN KEY REFERENCES Products(Id) NOT NULL,
+    SupplierId INT FOREIGN KEY REFERENCES Suppliers(Id) NOT NULL,
+    SupplyPrice DECIMAL(18, 2) NOT NULL,
+    LeadTimeDays INT NOT NULL DEFAULT 3,
+    IsPreferred BIT NOT NULL DEFAULT 0,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreationDateTime DATETIME NOT NULL DEFAULT GETDATE(),
+    EditDateTime DATETIME NULL,
+    DeleteDateTime DATETIME NULL
+);
+GO
+
+-- Seed data for immediate testing
+INSERT INTO Countries (Title, Code, IsActive, CreationDateTime) VALUES
+(N'Poland', N'PL', 1, GETDATE()),
+(N'Germany', N'DE', 1, GETDATE());
+
+INSERT INTO Addresses (Street, HouseNumber, FlatNumber, PostalCode, PostalCity, CountyOrRegion, CountryId, PhoneNumber, IsActive, CreationDateTime) VALUES
+(N'Jagiellońska', N'15', N'4', N'33-300', N'Nowy Sącz', N'Małopolskie', 1, N'+48500100200', 1, GETDATE()),
+(N'Berliner Str.', N'42', NULL, N'10115', N'Berlin', N'Berlin', 2, N'+49301234567', 1, GETDATE()),
+(N'Przemysłowa', N'8', NULL, N'30-701', N'Kraków', N'Małopolskie', 1, N'+48500300400', 1, GETDATE());
+
+INSERT INTO CustomerStatuses (Title, Description, IsActive, CreationDateTime) VALUES
+(N'Active', N'Regular verified buyer', 1, GETDATE()),
+(N'VIP', N'Priority corporate partner', 1, GETDATE());
+
+INSERT INTO CustomerCategories (Title, DiscountPercent, IsActive, CreationDateTime) VALUES
+(N'Retail', 0, 1, GETDATE()),
+(N'Wholesale', 12.5, 1, GETDATE());
+
+INSERT INTO Customers (Code, NIP, Title, Email, CustomerStatusId, CustomerCategoryId, AddressId, IsActive, CreationDateTime) VALUES
+(N'CUST01', N'7341234567', N'TechNova Sp. z o.o.', N'orders@technova.pl', 2, 2, 1, 1, GETDATE()),
+(N'CUST02', N'5259876543', N'PixelStore S.A.', N'biuro@pixelstore.pl', 1, 1, 3, 1, GETDATE());
+
+INSERT INTO PaymentMethods (Title, DaysToPay, IsActive, CreationDateTime) VALUES
+(N'Bank Transfer 14d', 14, 1, GETDATE()),
+(N'Card / Cash', 0, 1, GETDATE());
+
+INSERT INTO Employees (FirstName, LastName, Email, PhoneNumber, Position, AddressId, HireDate, IsActive, CreationDateTime) VALUES
+(N'Jan', N'Kowalski', N'j.kowalski@warehouse.pl', N'+48601111222', N'Warehouse Manager', 1, '2024-03-01', 1, GETDATE()),
+(N'Anna', N'Nowak', N'a.nowak@warehouse.pl', N'+48602333444', N'Sales Specialist', 3, '2025-01-15', 1, GETDATE());
+
+INSERT INTO Invoices (CustomerId, EmployeeId, Number, DateOfIssue, PaymentDate, PaymentMethodId, IsPaid, IsActive, CreationDateTime) VALUES
+(1, 2, N'FV/2026/11/001', GETDATE(), DATEADD(DAY, 14, GETDATE()), 1, 0, 1, GETDATE()),
+(2, 2, N'FV/2026/11/002', GETDATE(), GETDATE(), 2, 1, 1, GETDATE());
+
+INSERT INTO ProductCategories (Title, Description, IsActive, CreationDateTime) VALUES
+(N'Graphics Cards', N'Desktop GPUs', 1, GETDATE()),
+(N'Processors', N'Desktop CPUs', 1, GETDATE());
+
+INSERT INTO Brands (Title, CountryId, Website, IsActive, CreationDateTime) VALUES
+(N'NVIDIA', 2, N'https://nvidia.com', 1, GETDATE()),
+(N'AMD', 2, N'https://amd.com', 1, GETDATE());
+
+INSERT INTO Products (SKU, Title, CategoryId, BrandId, BasePricePerUnit, SalesTaxRate, PurchaseTaxRate, ProfitMargin, IsInStock, IsActive, CreationDateTime) VALUES
+(N'GPU-RTX5060', N'GeForce RTX 5060 8GB', 1, 1, 1450.00, 23, 23, 18, 1, 1, GETDATE()),
+(N'CPU-R7-5700X', N'Ryzen 7 5700X', 2, 2, 680.00, 23, 23, 15, 1, 1, GETDATE());
+
+INSERT INTO InvoiceItems (InvoiceId, ProductId, BasePricePerUnit, TaxRate, Quantity, Discount, IsActive, CreationDateTime) VALUES
+(1, 1, 1450.00, 23, 2, 5, 1, GETDATE()),
+(2, 2, 680.00, 23, 1, 0, 1, GETDATE());
+
+INSERT INTO Warehouses (Name, Code, Capacity, AddressId, ManagerId, IsMainWarehouse, IsActive, CreationDateTime) VALUES
+(N'Main Hub Nowy Sącz', N'WH-NS01', 5000, 1, 1, 1, 1, GETDATE()),
+(N'Kraków Distribution', N'WH-KR02', 3000, 3, 1, 0, 1, GETDATE());
+
+INSERT INTO WarehouseStocks (WarehouseId, ProductId, Quantity, MinStockLevel, ShelfLocation, IsActive, CreationDateTime) VALUES
+(1, 1, 24, 5, N'A-12', 1, GETDATE()),
+(1, 2, 40, 10, N'B-04', 1, GETDATE()),
+(2, 1, 8, 5, N'C-01', 1, GETDATE());
+
+INSERT INTO Suppliers (Title, NIP, Email, PhoneNumber, AddressId, PaymentMethodId, IsActive, CreationDateTime) VALUES
+(N'EuroTech Distribution GmbH', N'9998887776', N'supply@eurotech.de', N'+49309998887', 2, 1, 1, GETDATE()),
+(N'AB S.A. Hurtownia', N'8951628481', N'b2b@ab.pl', N'+48713240500', 3, 1, 1, GETDATE());
+
+INSERT INTO ProductSuppliers (ProductId, SupplierId, SupplyPrice, LeadTimeDays, IsPreferred, IsActive, CreationDateTime) VALUES
+(1, 1, 1210.00, 4, 1, 1, GETDATE()),
+(2, 2, 560.00, 2, 1, 1, GETDATE());
+GO

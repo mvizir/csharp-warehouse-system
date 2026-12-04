@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:DesktopDevelopment.ViewModels"
+             x:Class="DesktopDevelopment.Views.NewCustomerView"
+             x:DataType="viewModels:NewCustomerViewModel">
+    <ScrollView Padding="28">
+        <VerticalStackLayout Spacing="22" HorizontalOptions="Fill" MaximumWidthRequest="880">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Add New Customer" FontSize="22" FontAttributes="Bold" TextColor="#0F172A" />
+                <Label Text="Register a new B2B or retail client with tax details and delivery address." FontSize="13" TextColor="#64748B" />
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto, Auto, Auto" ColumnSpacing="24" RowSpacing="18">
+                <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="6">
+                    <Label Text="Customer Code" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding Code}" Placeholder="e.g. CUST-04" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="6">
+                    <Label Text="Tax ID (NIP)" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding Nip}" Placeholder="10-digit NIP number" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="6">
+                    <Label Text="Company / Full Name" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding Title}" Placeholder="e.g. CyberTech Sp. z o.o." BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="6">
+                    <Label Text="Contact Email" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Entry Text="{Binding Email}" Placeholder="orders@company.pl" Keyboard="Email" BackgroundColor="#F8FAFC" TextColor="#0F172A" HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="6">
+                    <Label Text="Account Status" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Picker ItemsSource="{Binding Statuses}"
+                            ItemDisplayBinding="{Binding Title}"
+                            SelectedItem="{Binding SelectedStatus}"
+                            BackgroundColor="#F8FAFC"
+                            TextColor="#0F172A"
+                            HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="6">
+                    <Label Text="Customer Segment" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Picker ItemsSource="{Binding Categories}"
+                            ItemDisplayBinding="{Binding Title}"
+                            SelectedItem="{Binding SelectedCategory}"
+                            BackgroundColor="#F8FAFC"
+                            TextColor="#0F172A"
+                            HeightRequest="42" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Row="3" Grid.ColumnSpan="2" Spacing="6">
+                    <Label Text="Billing &amp; Shipping Address" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
+                    <Picker ItemsSource="{Binding Addresses}"
+                            ItemDisplayBinding="{Binding Street}"
+                            SelectedItem="{Binding SelectedAddress}"
+                            BackgroundColor="#F8FAFC"
+                            TextColor="#0F172A"
+                            HeightRequest="42" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Border BackgroundColor="#F8FAFC" Stroke="#E2E8F0" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="16,12">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="16">
+                    <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                        <CheckBox IsChecked="{Binding IsActiveCustomer}" Color="#2563EB" VerticalOptions="Center" />
+                        <Label Text="Active Customer Account" TextColor="#0F172A" FontSize="14" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Button Grid.Column="1"
+                            Text="Save Customer"
+                            Command="{Binding SaveCommand}"
+                            BackgroundColor="#2563EB"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="24,10" />
+                </Grid>
+            </Border>
+
+            <Label Text="{Binding StatusMessage}" TextColor="#16A34A" FontAttributes="Bold" FontSize="13" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>
